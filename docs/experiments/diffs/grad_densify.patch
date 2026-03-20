@@ -1,0 +1,127 @@
+diff --git a/scene/gaussian_model.py b/scene/gaussian_model.py
+index ec4b440..481dff6 100755
+--- a/scene/gaussian_model.py
++++ b/scene/gaussian_model.py
+@@ -530,6 +530,75 @@ class GaussianModel:
+         self.xyz_gradient_accum_abs[update_filter] += torch.norm(viewspace_point_tensor.grad[update_filter, 2:], dim=-1, keepdim=True)
+         self.denom[update_filter] += 1
+ 
++    # ------------------------------------------------------------------
++    # Standard 3DGS gradient-based densification (no multi-view scoring)
++    # ------------------------------------------------------------------
++    def densify_and_clone_standard(self, grads, grad_threshold, scene_extent, percent_dense):
++        """Clone small Gaussians with large positional gradients."""
++        selected_pts_mask = torch.where(torch.norm(grads, dim=-1) >= grad_threshold, True, False)
++        selected_pts_mask = torch.logical_and(selected_pts_mask,
++                                               torch.max(self.get_scaling, dim=1).values <= percent_dense * scene_extent)
++
++        new_xyz = self._xyz[selected_pts_mask]
++        new_features_dc = self._features_dc[selected_pts_mask]
++        new_features_rest = self._features_rest[selected_pts_mask]
++        new_opacities = self._opacity[selected_pts_mask]
++        new_scaling = self._scaling[selected_pts_mask]
++        new_rotation = self._rotation[selected_pts_mask]
++        new_tmp_radii = self.tmp_radii[selected_pts_mask]
++
++        self.densification_postfix(new_xyz, new_features_dc, new_features_rest,
++                                   new_opacities, new_scaling, new_rotation, new_tmp_radii)
++
++    def densify_and_split_standard(self, grads, grad_threshold, scene_extent, percent_dense, N=2):
++        """Split large Gaussians with large positional gradients."""
++        n_init_points = self.get_xyz.shape[0]
++        padded_grad = torch.zeros((n_init_points, 1), device="cuda")
++        padded_grad[:grads.shape[0]] = grads
++        selected_pts_mask = torch.where(torch.norm(padded_grad, dim=-1) >= grad_threshold, True, False)
++        selected_pts_mask = torch.logical_and(selected_pts_mask,
++                                               torch.max(self.get_scaling, dim=1).values > percent_dense * scene_extent)
++
++        stds = self.get_scaling[selected_pts_mask].repeat(N, 1)
++        means = torch.zeros((stds.size(0), 3), device="cuda")
++        samples = torch.normal(mean=means, std=stds)
++        rots = build_rotation(self._rotation[selected_pts_mask]).repeat(N, 1, 1)
++        new_xyz = torch.bmm(rots, samples.unsqueeze(-1)).squeeze(-1) + self.get_xyz[selected_pts_mask].repeat(N, 1)
++        new_scaling = self.scaling_inverse_activation(self.get_scaling[selected_pts_mask].repeat(N, 1) / (0.8 * N))
++        new_rotation = self._rotation[selected_pts_mask].repeat(N, 1)
++        new_features_dc = self._features_dc[selected_pts_mask].repeat(N, 1, 1)
++        new_features_rest = self._features_rest[selected_pts_mask].repeat(N, 1, 1)
++        new_opacity = self._opacity[selected_pts_mask].repeat(N, 1)
++        new_tmp_radii = self.tmp_radii[selected_pts_mask].repeat(N)
++
++        self.densification_postfix(new_xyz, new_features_dc, new_features_rest,
++                                   new_opacity, new_scaling, new_rotation, new_tmp_radii)
++
++        prune_filter = torch.cat((selected_pts_mask, torch.zeros(N * selected_pts_mask.sum(), device="cuda", dtype=bool)))
++        self.prune_points(prune_filter)
++
++    def densify_and_prune_standard(self, max_screen_size, min_opacity, extent, radii, percent_dense=0.001, densify_grad_threshold=0.0002):
++        """Standard 3DGS densification: gradient-only, no multi-view scoring."""
++        grads = self.xyz_gradient_accum / self.denom
++        grads[grads.isnan()] = 0.0
++        self.tmp_radii = radii
++
++        self.densify_and_clone_standard(grads, densify_grad_threshold, extent, percent_dense)
++        self.densify_and_split_standard(grads, densify_grad_threshold, extent, percent_dense)
++
++        prune_mask = (self.get_opacity < min_opacity).squeeze()
++        if max_screen_size:
++            big_points_vs = self.max_radii2D > max_screen_size
++            big_points_ws = self.get_scaling.max(dim=1).values > 0.1 * extent
++            prune_mask = torch.logical_or(torch.logical_or(prune_mask, big_points_vs), big_points_ws)
++        self.prune_points(prune_mask)
++
++        self.xyz_gradient_accum = torch.zeros((self.get_xyz.shape[0], 1), device="cuda")
++        self.xyz_gradient_accum_abs = torch.zeros((self.get_xyz.shape[0], 1), device="cuda")
++        self.denom = torch.zeros((self.get_xyz.shape[0], 1), device="cuda")
++        self.max_radii2D = torch.zeros((self.get_xyz.shape[0]), device="cuda")
++        torch.cuda.empty_cache()
++
+     def final_prune_fastgs(self, min_opacity, pruning_score = None):
+         """Final-stage pruning: remove Gaussians based on opacity and multi-view consistency.
+         In the final stage we remove Gaussians that have low opacity or that are flagged by
+diff --git a/train.py b/train.py
+index 76c00a4..4b77a85 100755
+--- a/train.py
++++ b/train.py
+@@ -134,31 +134,22 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
+ 
+                 if iteration > opt.densify_from_iter and iteration % opt.densification_interval == 0:
+                     size_threshold = 20 if iteration > opt.opacity_reset_interval else None
+-                    my_viewpoint_stack = scene.getTrainCameras().copy()
+-                    camlist = sampling_cameras(my_viewpoint_stack)
+-
+-                    # The multiview consistent densification of fastgs
+-                    importance_score, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt, DENSIFY=True)                    
+-                    gaussians.densify_and_prune_fastgs(max_screen_size = size_threshold, 
+-                                                min_opacity = 0.005, 
+-                                                extent = scene.cameras_extent, 
+-                                                radii=radii,
+-                                                args = opt,
+-                                                importance_score = importance_score,
+-                                                pruning_score = pruning_score)
++                    # Standard 3DGS gradient-based densification (no VCD multi-view scoring)
++                    gaussians.densify_and_prune_standard(
++                        max_screen_size=size_threshold,
++                        min_opacity=0.005,
++                        extent=scene.cameras_extent,
++                        radii=radii,
++                        percent_dense=opt.percent_dense,
++                        densify_grad_threshold=opt.densify_grad_threshold)
+ 
+                 if iteration % opt.opacity_reset_interval == 0 or (dataset.white_background and iteration == opt.densify_from_iter):
+                     gaussians.reset_opacity()
+ 
+-            # The multiview consistent pruning of fastgs. We do it every 3k iterations after 15k
+-            # In this stage, the model converge basically. So we can prune more aggressively without degrading rendering quality.
+-            # You can check the rendering results of 20K iterations in arxiv version (https://arxiv.org/abs/2511.04283), the rendering quality is already very good.
++            # VCP (multi-view consistent pruning) disabled — using simple opacity pruning instead
+             if iteration % 3000 == 0 and iteration > 15_000 and iteration < 30_000:
+-                my_viewpoint_stack = scene.getTrainCameras().copy()
+-                camlist = sampling_cameras(my_viewpoint_stack)
+-
+-                _, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt)                    
+-                gaussians.final_prune_fastgs(min_opacity = 0.1, pruning_score = pruning_score)
++                prune_mask = (gaussians.get_opacity < 0.1).squeeze()
++                gaussians.prune_points(prune_mask)
+         
+             # Optimization step
+             if iteration < opt.iterations:

@@ -1,0 +1,76 @@
+diff --git a/train.py b/train.py
+--- a/train.py
++++ b/train.py
+@@ -10,6 +10,7 @@
+ #
+
+ import torch
++import torch.nn.functional as F
+ import numpy as np
+ import os, random, time
+ from random import randint
+@@ -34,6 +35,19 @@
+ from utils.fast_utils import compute_gaussian_score_fastgs, sampling_cameras
+
+
++def get_resolution_scale(iteration, total_iterations):
++    """Progressive resolution schedule v2: gentle 2-stage.
++
++    0-40%:  0.5x resolution (1/4 pixel count)
++    40%+:   1.0x resolution (full)
++    """
++    progress = iteration / total_iterations
++    if progress < 0.4:
++        return 0.5
++    else:
++        return 1.0
++
++
+ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoint_iterations, checkpoint, debug_from, websockets):
+     first_iter = 0
+     tb_writer = prepare_output_and_logger(dataset)
+@@ -96,11 +110,32 @@
+         if (iteration - 1) == debug_from:
+             pipe.debug = True
+
++        # Progressive resolution: use lower resolution in early iterations
++        res_scale = get_resolution_scale(iteration, opt.iterations)
++
++        if res_scale < 1.0:
++            orig_h = viewpoint_cam.image_height
++            orig_w = viewpoint_cam.image_width
++            new_h = max(2, round(orig_h * res_scale) // 2 * 2)  # ensure even
++            new_w = max(2, round(orig_w * res_scale) // 2 * 2)  # ensure even
++            viewpoint_cam.image_height = new_h
++            viewpoint_cam.image_width = new_w
++
+         render_pkg = render_fastgs(viewpoint_cam, gaussians, pipe, bg, opt.mult)
+         image, viewspace_point_tensor, visibility_filter, radii = render_pkg["render"], render_pkg["viewspace_points"], render_pkg["visibility_filter"], render_pkg["radii"]
+
++        if res_scale < 1.0:
++            # Restore camera dimensions immediately after render
++            viewpoint_cam.image_height = orig_h
++            viewpoint_cam.image_width = orig_w
++
+         # Loss
+         gt_image = viewpoint_cam.original_image.cuda()
++        if res_scale < 1.0:
++            gt_image = F.interpolate(
++                gt_image.unsqueeze(0), size=(new_h, new_w),
++                mode='bilinear', align_corners=False
++            ).squeeze(0)
+         Ll1 = l1_loss(image, gt_image)
+         ssim_value = fast_ssim(image.unsqueeze(0), gt_image.unsqueeze(0))
+         loss = (1.0 - opt.lambda_dssim) * Ll1 + opt.lambda_dssim * (1.0 - ssim_value)
+diff --git a/utils/fast_utils.py b/utils/fast_utils.py
+--- a/utils/fast_utils.py
++++ b/utils/fast_utils.py
+@@ -10,7 +10,7 @@
+ def sampling_cameras(my_viewpoint_stack):
+     ''' Randomly sample a given number of cameras from the viewpoint stack'''
+
+-    num_cams = 8
++    num_cams = 4
+     camlist = []
+     for _ in range(num_cams):
+         loc = random.randint(0, len(my_viewpoint_stack) - 1)

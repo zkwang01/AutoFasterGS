@@ -1,0 +1,6 @@
+# ninja log v5
+2	12828	1763641192209181389	/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/simple_knn.o	a0e62b67d641676c
+2	26662	1763641206011419268	/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/ext.o	aec748b5dce1b702
+2	59202	1763641238567856485	/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/spatial.o	2def93468df20ddb
+46	17247	1773947286276673736	/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/simple_knn.o	81df1eb8e3a20925
+46	60273	1773947329280903428	/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/spatial.o	4a52709ef79a335

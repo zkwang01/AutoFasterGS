@@ -1,0 +1,32 @@
+# FastGS Auto-Research Configuration
+
+project:
+  name: FastGS
+  root: /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS
+  goal: "Maximize training speed while maintaining quality floor"
+
+quality_floor:
+  psnr_tolerance: -0.3
+  ssim_tolerance: -0.01
+  lpips_tolerance: +0.01
+  mode: strict
+
+scenes:
+  tier1:
+    - bicycle
+    - bonsai
+    - room
+  tier2:
+    - bicycle
+    - bonsai
+    - room
+
+datasets:
+  mipnerf360: /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data
+  # tanksandtemples: ./datasets/tanksandtemples
+  # deepblending: ./datasets/db
+
+execution:
+  mode: local_gpu
+  default_iterations: 30000
+  estimated_time_per_scene: 900

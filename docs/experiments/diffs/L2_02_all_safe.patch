@@ -1,0 +1,45 @@
+--- a/utils/fast_utils.py
++++ b/utils/fast_utils.py
+@@ -10,7 +10,7 @@
+ def sampling_cameras(my_viewpoint_stack):
+     ''' Randomly sample a given number of cameras from the viewpoint stack'''
+ 
+-    num_cams = 8
++    num_cams = 4
+     camlist = []
+     # breakpoint()
+     for _ in range(num_cams):
+--- a/scene/gaussian_model.py
++++ b/scene/gaussian_model.py
+@@ -227,17 +227,17 @@
+         if iteration <= 15000:
+             self.optimizer.step()
+             self.optimizer.zero_grad(set_to_none = True)
+-            if iteration % 16 == 0:
++            if iteration % 32 == 0:
+                 self.shoptimizer.step()
+                 self.shoptimizer.zero_grad(set_to_none = True)
+         elif iteration <= 20000:
+-            if iteration % 32 ==0:
++            if iteration % 128 ==0:
+                 self.optimizer.step()
+                 self.optimizer.zero_grad(set_to_none = True)
+                 self.shoptimizer.step()
+                 self.shoptimizer.zero_grad(set_to_none = True)
+         else:
+-            if iteration % 64 ==0:
++            if iteration % 128 ==0:
+                 self.optimizer.step()
+                 self.optimizer.zero_grad(set_to_none = True)
+                 self.shoptimizer.step()
+--- a/scene/gaussian_model.py
++++ b/scene/gaussian_model.py
+@@ -535,6 +535,6 @@
+         In the final stage we remove Gaussians that have low opacity or that are flagged by
+         our multi-view reconstruction consistency metric (provided as `pruning_score`)."""
+         prune_mask = (self.get_opacity < min_opacity).squeeze() 
+-        scores_mask = pruning_score > 0.9
++        scores_mask = pruning_score > 0.7
+         final_prune = torch.logical_or(prune_mask, scores_mask)
+         self.prune_points(final_prune)
+\ No newline at end of file

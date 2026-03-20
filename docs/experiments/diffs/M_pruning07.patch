@@ -1,0 +1,11 @@
+--- a/scene/gaussian_model.py
++++ b/scene/gaussian_model.py
+@@ -535,6 +535,6 @@
+         In the final stage we remove Gaussians that have low opacity or that are flagged by
+         our multi-view reconstruction consistency metric (provided as `pruning_score`)."""
+         prune_mask = (self.get_opacity < min_opacity).squeeze() 
+-        scores_mask = pruning_score > 0.9
++        scores_mask = pruning_score > 0.7
+         final_prune = torch.logical_or(prune_mask, scores_mask)
+         self.prune_points(final_prune)
+\ No newline at end of file

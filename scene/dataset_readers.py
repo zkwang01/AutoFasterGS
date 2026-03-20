@@ -106,10 +106,27 @@ def readColmapCameras(cam_extrinsics, cam_intrinsics, images_folder):
 
 def fetchPly(path):
     plydata = PlyData.read(path)
+    # print(plydata)
     vertices = plydata['vertex']
     positions = np.vstack([vertices['x'], vertices['y'], vertices['z']]).T
-    colors = np.vstack([vertices['red'], vertices['green'], vertices['blue']]).T / 255.0
-    normals = np.vstack([vertices['nx'], vertices['ny'], vertices['nz']]).T
+    # print(positions.shape)
+    # colors = np.vstack([vertices['red'], vertices['green'], vertices['blue']]).T / 255.0
+    # normals = np.vstack([vertices['nx'], vertices['ny'], vertices['nz']]).T
+    # 提取颜色（确保存在）
+    if all(attr in vertices.data.dtype.names for attr in ['red', 'green', 'blue']):
+        colors = np.vstack([vertices['red'], vertices['green'], vertices['blue']]).T / 255.0
+        # print(f"Colors shape: {colors.shape}")
+    else:
+        colors = None
+        # print("No color data found")
+    
+    # 提取法向量（确保存在）
+    if all(attr in vertices.data.dtype.names for attr in ['nx', 'ny', 'nz']):
+        normals = np.vstack([vertices['nx'], vertices['ny'], vertices['nz']]).T
+        # print( f"Normals shape: {normals.shape}")
+    else:
+        normals = None
+        # print("No normal data found")
     return BasicPointCloud(points=positions, colors=colors, normals=normals)
 
 def storePly(path, xyz, rgb):
@@ -129,7 +146,7 @@ def storePly(path, xyz, rgb):
     ply_data = PlyData([vertex_element])
     ply_data.write(path)
 
-def readColmapSceneInfo(path, images, eval, llffhold=8):
+def readColmapSceneInfo(path, images, eval, llffhold=10):
     try:
         cameras_extrinsic_file = os.path.join(path, "sparse/0", "images.bin")
         cameras_intrinsic_file = os.path.join(path, "sparse/0", "cameras.bin")
@@ -151,6 +168,8 @@ def readColmapSceneInfo(path, images, eval, llffhold=8):
     else:
         train_cam_infos = cam_infos
         test_cam_infos = []
+    # print(len(train_cam_infos))
+    # print(len(test_cam_infos))
 
     nerf_normalization = getNerfppNorm(train_cam_infos)
 
@@ -164,6 +183,7 @@ def readColmapSceneInfo(path, images, eval, llffhold=8):
         except:
             xyz, rgb, _ = read_points3D_text(txt_path)
         storePly(ply_path, xyz, rgb)
+    # print(ply_path)
     try:
         pcd = fetchPly(ply_path)
     except:
@@ -174,6 +194,12 @@ def readColmapSceneInfo(path, images, eval, llffhold=8):
                            test_cameras=test_cam_infos,
                            nerf_normalization=nerf_normalization,
                            ply_path=ply_path)
+    # print(SceneInfo.train_cameras)
+    # print(SceneInfo.test_cameras)
+    # exit()
+    # print(scene_info)
+    # print(scene_info.point_cloud)
+    # exit()
     return scene_info
 
 def readCamerasFromTransforms(path, transformsfile, white_background, extension=".png"):

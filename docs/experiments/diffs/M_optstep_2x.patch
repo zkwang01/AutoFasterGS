@@ -1,0 +1,23 @@
+--- a/scene/gaussian_model.py
++++ b/scene/gaussian_model.py
+@@ -227,17 +227,17 @@
+         if iteration <= 15000:
+             self.optimizer.step()
+             self.optimizer.zero_grad(set_to_none = True)
+-            if iteration % 16 == 0:
++            if iteration % 32 == 0:
+                 self.shoptimizer.step()
+                 self.shoptimizer.zero_grad(set_to_none = True)
+         elif iteration <= 20000:
+-            if iteration % 32 ==0:
++            if iteration % 128 ==0:
+                 self.optimizer.step()
+                 self.optimizer.zero_grad(set_to_none = True)
+                 self.shoptimizer.step()
+                 self.shoptimizer.zero_grad(set_to_none = True)
+         else:
+-            if iteration % 64 ==0:
++            if iteration % 128 ==0:
+                 self.optimizer.step()
+                 self.optimizer.zero_grad(set_to_none = True)
+                 self.shoptimizer.step()
