@@ -110,6 +110,13 @@ class OptimizationParams(ParamGroup):
 
         self.random_background = False
         self.optimizer_type = "default"
+
+        # Gaussian budget control (P1 optimization)
+        self.gs_budget = 0  # 0 = no limit, >0 = max Gaussian count
+
+        # Mid-training pruning (P2 optimization)
+        self.mid_prune_iter = 0  # 0 = disabled, >0 = iteration to perform aggressive pruning
+        self.mid_prune_ratio = 0.5  # fraction of Gaussians to remove at mid_prune_iter
         super().__init__(parser, "Optimization Parameters")
 
 def get_combined_args(parser : ArgumentParser):

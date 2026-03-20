@@ -466,8 +466,8 @@ class GaussianModel:
         self.densification_postfix(new_xyz, new_features_dc, new_features_rest, new_opacities, new_scaling, new_rotation, new_tmp_radii)
 
     def densify_and_prune_fastgs(self, max_screen_size, min_opacity, extent, radii, args, importance_score = None, pruning_score = None):
-        
-        ''' 
+
+        '''
             Densification and Pruning based on FastGS criteria:
             1.  The gaussians candidate for densification are selected based on the gradient of their position first.
             2.  Then, based on their average metric score (computed over multiple sampled views), they are either densified (cloned) or split.
@@ -493,8 +493,44 @@ class GaussianModel:
         # We use this metric to further filter the candidates for densification, which is similar to taming 3dgs.
         metric_mask = importance_score > 5
 
-        self.densify_and_clone_fastgs(metric_mask, all_clones)
-        self.densify_and_split_fastgs(metric_mask, all_splits)
+        # P1: Gaussian budget control - limit densification when near budget
+        gs_budget = getattr(args, 'gs_budget', 0)
+        if gs_budget > 0:
+            current_count = self.get_xyz.shape[0]
+            remaining_budget = max(0, gs_budget - current_count)
+
+            if remaining_budget == 0:
+                # Skip densification entirely when at budget
+                pass
+            else:
+                # Count candidates and limit if needed
+                clone_candidates = torch.logical_and(metric_mask, all_clones)
+                split_candidates = torch.logical_and(metric_mask[:all_splits.shape[0]], all_splits)
+                n_clones = clone_candidates.sum().item()
+                n_splits = split_candidates.sum().item()
+                total_new = n_clones + n_splits  # splits add N-1 net (remove original, add N)
+
+                if total_new > remaining_budget:
+                    # Limit by importance_score: keep top-K candidates
+                    all_candidates = torch.logical_or(
+                        torch.logical_and(metric_mask, all_clones),
+                        torch.logical_and(metric_mask[:all_splits.shape[0]], all_splits)
+                    )
+                    if all_candidates.any():
+                        candidate_scores = importance_score.clone()
+                        candidate_scores[~all_candidates] = -1
+                        topk_k = min(remaining_budget, all_candidates.sum().item())
+                        if topk_k > 0:
+                            _, topk_indices = torch.topk(candidate_scores, topk_k)
+                            budget_mask = torch.zeros_like(metric_mask, dtype=bool)
+                            budget_mask[topk_indices] = True
+                            metric_mask = torch.logical_and(metric_mask, budget_mask)
+
+                self.densify_and_clone_fastgs(metric_mask, all_clones)
+                self.densify_and_split_fastgs(metric_mask, all_splits)
+        else:
+            self.densify_and_clone_fastgs(metric_mask, all_clones)
+            self.densify_and_split_fastgs(metric_mask, all_splits)
 
         prune_mask = (self.get_opacity < min_opacity).squeeze()
         if max_screen_size:

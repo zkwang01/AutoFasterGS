@@ -192,8 +192,34 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                 my_viewpoint_stack = scene.getTrainCameras().copy()
                 camlist = sampling_cameras(my_viewpoint_stack)
 
-                _, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt)                    
+                _, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt)
                 gaussians.final_prune_fastgs(min_opacity = 0.1, pruning_score = pruning_score)
+
+            # P2: Mid-training aggressive pruning - remove a large fraction of low-importance Gaussians
+            mid_prune_iter = getattr(opt, 'mid_prune_iter', 0)
+            mid_prune_ratio = getattr(opt, 'mid_prune_ratio', 0.5)
+            if mid_prune_iter > 0 and iteration == mid_prune_iter:
+                n_before = gaussians.get_xyz.shape[0]
+                my_viewpoint_stack = scene.getTrainCameras().copy()
+                camlist = sampling_cameras(my_viewpoint_stack)
+                importance_score, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt)
+
+                # Compute combined score for each Gaussian (higher = more important)
+                combined_score = importance_score.clone().float()
+                combined_score = combined_score + (1.0 - pruning_score.squeeze()) * 5.0  # weight photometric error
+
+                # Keep top (1 - mid_prune_ratio) fraction
+                n_keep = int(n_before * (1.0 - mid_prune_ratio))
+                if n_keep < n_before and n_keep > 0:
+                    _, keep_indices = torch.topk(combined_score, n_keep)
+                    prune_mask = torch.ones(n_before, dtype=bool, device="cuda")
+                    prune_mask[keep_indices] = False
+                    gaussians.prune_points(prune_mask)
+
+                    # Reset opacity after aggressive pruning
+                    gaussians.reset_opacity()
+                    n_after = gaussians.get_xyz.shape[0]
+                    print(f"\n[P2 Mid-Prune @ iter {iteration}] {n_before} -> {n_after} Gaussians (removed {n_before - n_after})")
         
             # Optimization step
             if iteration < opt.iterations:
