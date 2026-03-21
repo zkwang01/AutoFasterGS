@@ -1,5 +1,7 @@
 # AutoFasterGS
 
+[English](README.md) | [中文](README_zh.md)
+
 > **AI-driven iterative acceleration for 3D Gaussian Splatting training**
 
 AutoFasterGS uses AI agents to systematically explore, combine, and validate acceleration strategies for 3DGS training. Starting from [FastGS](https://github.com/fastgs/FastGS) as the baseline, the system automatically discovers optimal parameter configurations and code-level optimizations through over 100+ experiments.
@@ -33,7 +35,7 @@ AutoFasterGS uses AI agents to systematically explore, combine, and validate acc
 ### 1. Clone
 
 ```bash
-git clone https://github.com/xxx/AutoFasterGS.git --recursive
+git clone https://github.com/zkwang01/AutoFasterGS.git --recursive
 cd AutoFasterGS
 ```
 
@@ -127,7 +129,9 @@ Over 100+ experiments across 3 datasets, the system discovered that:
 - **SparseGaussianAdam** provides free 12% speedup by skipping invisible Gaussians
 - Many "obvious" optimizations (replacing VCD, aggressive pruning, Gaussian budgets) actually **hurt** quality or speed
 
-Full experiment logs and analysis are in [docs/experiments/](docs/experiments/).
+Full experiment logs and analysis are in [docs/experiments/](docs/experiments/):
+- 📊 [Full Optimization Report](docs/experiments/FULL_OPTIMIZATION_REPORT.md) — Complete experimental conclusions and analysis
+- 📈 [Experiment Results (TSV)](docs/experiments/results.tsv) — Per-round experiment results
 
 ## Project Structure
 
