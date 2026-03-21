@@ -24,7 +24,7 @@ AutoFasterGS uses AI agents to systematically explore, combine, and validate acc
 |-------------|:-:|:-:|--------|
 | Reduced iterations (30K→28K/16K) | ✓ | ✓ | Auto-search |
 | VCD camera sampling 10→4 | ✓ | ✓ | Auto-search |
-| Progressive resolution (0.5x@40%→1.0x) | ✓ | ✓ | [DashGaussian](https://arxiv.org/abs/2405.16829) |
+| Progressive resolution (0.5x@40%→1.0x) | ✓ | ✓ | [DashGaussian](https://arxiv.org/abs/2503.18402) |
 | Compact box mult 0.5→0.45 | ✓ | ✓ | Auto-search |
 | SSIM loss weight ↑ (0.2→0.25/0.35) | ✓ | ✓ | Auto-search |
 | SparseGaussianAdam (CUDA) | | ✓ | [Taming 3DGS](https://arxiv.org/abs/2406.15643) |
@@ -155,7 +155,7 @@ This project builds on:
 - [FastGS](https://github.com/fastgs/FastGS) — Base framework with VCD densification and AccuTile rasterization
 - [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting) — Original 3DGS
 - [Taming 3DGS](https://github.com/humansensinglab/taming-3dgs) — SparseGaussianAdam optimizer
-- [DashGaussian](https://arxiv.org/abs/2405.16829) — Progressive resolution training idea
+- [DashGaussian](https://github.com/YouyuChen0207/DashGaussian) — Progressive resolution training idea
 
 ## License
 

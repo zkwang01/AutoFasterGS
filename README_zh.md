@@ -24,7 +24,7 @@ AutoFasterGS 使用 AI Agent 系统性地探索、组合和验证 3DGS 训练的
 |-------------|:-:|:-:|--------|
 | 减少迭代次数 (30K→28K/16K) | ✓ | ✓ | 自动搜索 |
 | VCD 相机采样 10→4 | ✓ | ✓ | 自动搜索 |
-| 渐进分辨率 (0.5x@40%→1.0x) | ✓ | ✓ | [DashGaussian](https://arxiv.org/abs/2405.16829) |
+| 渐进分辨率 (0.5x@40%→1.0x) | ✓ | ✓ | [DashGaussian](https://arxiv.org/abs/2503.18402) |
 | 紧凑包围盒系数 0.5→0.45 | ✓ | ✓ | 自动搜索 |
 | SSIM 损失权重 ↑ (0.2→0.25/0.35) | ✓ | ✓ | 自动搜索 |
 | SparseGaussianAdam (CUDA) | | ✓ | [Taming 3DGS](https://arxiv.org/abs/2406.15643) |
@@ -155,7 +155,7 @@ AutoFasterGS/
 - [FastGS](https://github.com/fastgs/FastGS) — 基础框架，含 VCD 致密化和 AccuTile 光栅化
 - [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting) — 原始 3DGS
 - [Taming 3DGS](https://github.com/humansensinglab/taming-3dgs) — SparseGaussianAdam 优化器
-- [DashGaussian](https://arxiv.org/abs/2405.16829) — 渐进分辨率训练思路
+- [DashGaussian](https://github.com/YouyuChen0207/DashGaussian) — 渐进分辨率训练思路
 
 ## 许可证
 
