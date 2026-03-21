@@ -22,7 +22,7 @@ from utils.graphics_utils import BasicPointCloud
 from utils.general_utils import strip_symmetric, build_scaling_rotation
 
 try:
-    from diff_gaussian_rasterization import SparseGaussianAdam
+    from diff_gaussian_rasterization_fastgs import SparseGaussianAdam
 except:
     pass
 
@@ -53,7 +53,7 @@ class GaussianModel:
     def __init__(self, sh_degree, optimizer_type="default"):
         self.active_sh_degree = 0
         self.optimizer_type = optimizer_type
-        self.max_sh_degree = sh_degree  
+        self.max_sh_degree = sh_degree
         self._xyz = torch.empty(0)
         self._features_dc = torch.empty(0)
         self._features_rest = torch.empty(0)
@@ -65,7 +65,7 @@ class GaussianModel:
         self.xyz_gradient_accum_abs = torch.empty(0)
         self.denom = torch.empty(0)
         self.optimizer = None
-        self.shoptimizer = None
+        self.shoptimizer = None if optimizer_type == "default" else None
         self.percent_dense = 0
         self.spatial_lr_scale = 0
         self.setup_functions()
@@ -106,26 +106,46 @@ class GaussianModel:
         )
     
     def restore(self, model_args, training_args):
-        (self.active_sh_degree, 
-        self._xyz, 
-        self._features_dc, 
-        self._features_rest,
-        self._scaling, 
-        self._rotation, 
-        self._opacity,
-        self.max_radii2D, 
-        xyz_gradient_accum,
-        xyz_gradient_accum_abs, 
-        denom,
-        opt_dict, 
-        shopt_dict,
-        self.spatial_lr_scale) = model_args
-        self.training_setup(training_args)
-        self.xyz_gradient_accum = xyz_gradient_accum
-        self.xyz_gradient_accum_abs = xyz_gradient_accum_abs
-        self.denom = denom
-        self.optimizer.load_state_dict(opt_dict)
-        self.shoptimizer.load_state_dict(shopt_dict)
+        if self.optimizer_type == "default":
+            (self.active_sh_degree,
+            self._xyz,
+            self._features_dc,
+            self._features_rest,
+            self._scaling,
+            self._rotation,
+            self._opacity,
+            self.max_radii2D,
+            xyz_gradient_accum,
+            xyz_gradient_accum_abs,
+            denom,
+            opt_dict,
+            shopt_dict,
+            self.spatial_lr_scale) = model_args
+            self.training_setup(training_args)
+            self.xyz_gradient_accum = xyz_gradient_accum
+            self.xyz_gradient_accum_abs = xyz_gradient_accum_abs
+            self.denom = denom
+            self.optimizer.load_state_dict(opt_dict)
+            self.shoptimizer.load_state_dict(shopt_dict)
+        else:
+            (self.active_sh_degree,
+            self._xyz,
+            self._features_dc,
+            self._features_rest,
+            self._scaling,
+            self._rotation,
+            self._opacity,
+            self.max_radii2D,
+            xyz_gradient_accum,
+            xyz_gradient_accum_abs,
+            denom,
+            opt_dict,
+            self.spatial_lr_scale) = model_args
+            self.training_setup(training_args)
+            self.xyz_gradient_accum = xyz_gradient_accum
+            self.xyz_gradient_accum_abs = xyz_gradient_accum_abs
+            self.denom = denom
+            self.optimizer.load_state_dict(opt_dict)
 
     @property
     def get_scaling(self):

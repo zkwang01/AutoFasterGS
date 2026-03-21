@@ -202,7 +202,7 @@ def training(dataset, opt, pipe, testing_iterations, saving_iterations, checkpoi
                 n_before = gaussians.get_xyz.shape[0]
                 my_viewpoint_stack = scene.getTrainCameras().copy()
                 camlist = sampling_cameras(my_viewpoint_stack)
-                importance_score, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt)
+                importance_score, pruning_score = compute_gaussian_score_fastgs(camlist, gaussians, pipe, bg, opt, DENSIFY=True)
 
                 # Compute combined score for each Gaussian (higher = more important)
                 combined_score = importance_score.clone().float()

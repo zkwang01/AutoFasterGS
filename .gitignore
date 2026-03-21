@@ -18,3 +18,5 @@ scripts/train_slurm.py
 scripts/slurm_init.local.sh
 examples/
 docs/experiments/logs
+eval/logs/
+eval/run_all.log

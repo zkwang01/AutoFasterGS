@@ -1,262 +1,158 @@
-<div align="center">
-<h1>FastGS: Training 3D Gaussian Splatting in 100 Seconds</h1> 
+# AutoFasterGS
 
-[🌐 Homepage](https://fastgs.github.io/) | [📄 Paper](https://arxiv.org/abs/2511.04283) ｜[🤗 Pre-trained model](https://huggingface.co/Goodsleepeverday/fastgs)
+> **AI-driven iterative acceleration for 3D Gaussian Splatting training**
 
-</div>
+AutoFasterGS uses AI agents to systematically explore, combine, and validate acceleration strategies for 3DGS training. Starting from [FastGS](https://github.com/fastgs/FastGS) as the baseline, the system automatically discovers optimal parameter configurations and code-level optimizations through over 100+ experiments.
 
-<p align="center">
-    <img src="assets/teaser_fastgs.jpg" width="800px"/>
-</p>
+## Results
 
-## 🚀 What Makes FastGS Special?
+**1.75x overall speedup** with comparable quality across 11 scenes (MipNeRF360 + Tanks&Temples + DeepBlending):
 
-FastGS is a **general acceleration framework** that supercharges 3D Gaussian Splatting training while maintaining Comparable rendering quality. Our method stands out with:
+| Config | PSNR↑ | SSIM↑ | LPIPS↓ | Avg Time↓ | Speedup |
+|--------|------:|------:|-------:|----------:|--------:|
+| Baseline (30K) | 28.39 | 0.864 | 0.225 | 251.0s | 1.00x |
+| **Standard (28K)** | 28.17 | 0.860 | 0.227 | 203.3s | **1.23x** |
+| **Flash (16K)** | 28.09 | 0.866 | 0.213 | 143.3s | **1.75x** |
 
-- **⚡ Blazing Fast Training**: Achieve SOTA results within **100 seconds**. **3.32× faster** than DashGaussian on Mip-NeRF 360 dataset. **15.45× acceleration** vs vanilla 3DGS on Deep Blending.
-- **⚡ High fidelity**: Comparable rendering quality with SOTA methods
-- **🎯 Easy Integration**: Seamlessly integrates with various backbones (Vanilla 3DGS, Scaffold-GS, Mip-splatting, etc.)
-- **🛠️ Multi-Task Ready**: Proven effective across dynamic scenes, surface reconstruction, sparse-view, large-scale, and SLAM tasks
-- **💡 Memory-Efficient**: Low GPU Memory requirements make it accessible for various hardware setups
-- **🔧 Easy Deployment**: Simple post-training tool for feedforward 3DGS that works out-of-the-box
+> Hardware: Tesla V100-SXM2-32GB. Full per-scene results in [eval/comparison_results_v100.md](eval/comparison_results_v100.md).
 
-## 📢 Latest Updates
-### 🔥 **[2025.11.16]** Code Released - Get Started Now! 🚀
-### 🔥 **[2025.11.17]** Pre-trained model Released 🤗!
-### 🎯 Coming Soon
-- **[2025.12.31]** 🎯 **Multi-Task Expansion**:
-  - Dynamic scenes Reconstruction: [Deformable-3D-Gaussians](https://github.com/ingra14m/Deformable-3D-Gaussians)
-  - Autonomus Driving scene: [street_gaussians](https://github.com/zju3dv/street_gaussians)
-  - Surface reconstruction: [PGSR](https://github.com/zju3dv/PGSR)
-  - Sparse-view Reconstruction: [DropGaussian](https://github.com/DCVL-3D/DropGaussian_release)
-  - Large-scale Reconstruction: [OctreeGS](https://github.com/city-super/Octree-GS/tree/main)
-  - SLAM: [Photo-SLAM](https://github.com/HuajianUP/Photo-SLAM)
-- **[2025.12.31]** 🔌 **Backbone Enhancing**: popular 3DGS variants ([Vanilla 3DGS](https://github.com/graphdeco-inria/gaussian-splatting), [Scaffold-GS](https://github.com/city-super/Scaffold-GS), [Mip-splatting](https://github.com/autonomousvision/mip-splatting), [Taming-3DGS](https://github.com/humansensinglab/taming-3dgs))
+### What's optimized
 
+| Optimization | Standard (28K) | Flash (16K) | Source |
+|-------------|:-:|:-:|--------|
+| Reduced iterations (30K→28K/16K) | ✓ | ✓ | Auto-search |
+| VCD camera sampling 10→4 | ✓ | ✓ | Auto-search |
+| Progressive resolution (0.5x@40%→1.0x) | ✓ | ✓ | [DashGaussian](https://arxiv.org/abs/2405.16829) |
+| Compact box mult 0.5→0.45 | ✓ | ✓ | Auto-search |
+| SSIM loss weight ↑ (0.2→0.25/0.35) | ✓ | ✓ | Auto-search |
+| SparseGaussianAdam (CUDA) | | ✓ | [Taming 3DGS](https://arxiv.org/abs/2406.15643) |
+| Aggressive densification schedule | | ✓ | Auto-search |
 
-## 🎓 Training Framework
+## Quick Start
 
-Our training pipeline leverages **PyTorch** and optimized **CUDA extensions** to efficiently produce high-quality trained models in record time.
-
-### 💻 Hardware Requirements
-
-- **GPU**: CUDA-ready GPU with Compute Capability 7.0+
-- **Memory**: 24 GB VRAM (for paper-quality results; we recommend NVIDIA RTX4090)
-
-### 📦 Software Requirements
-
-- **Conda** (recommended for streamlined setup)
-- **C++ Compiler** compatible with PyTorch extensions
-- **CUDA SDK 11** (or compatible version)
-- **⚠️ Important**: Ensure C++ Compiler and CUDA SDK versions are compatible
-
-### ⚠️ CUDA Version Reference
-
-Our testing environment uses the following CUDA configuration:
-
-| Component                             | Version          |
-|---------------------------------------|------------------|
-| Conda environment CUDA version        | 11.6             |
-| Ubuntu system `nvidia-smi` CUDA       | 12.2             |
-| `nvcc -V` compiler version            | 11.8 (v11.8.89)  |
-
-> **Note**: The Conda CUDA and system CUDA versions may differ. The compiler version (`nvcc`) is what matters for PyTorch extensions compilation (diff-gaussian-rasterization_fastgs).
-
-
-## 🚀 Quick Start
-
-### 📥 Clone the Repository
+### 1. Clone
 
 ```bash
-git clone https://github.com/fastgs/FastGS.git --recursive
-cd FastGS
+git clone https://github.com/xxx/AutoFasterGS.git --recursive
+cd AutoFasterGS
 ```
 
-### ⚙️ Environment Setup
-
-We provide a streamlined setup using Conda:
-
-```shell
-# Windows only
-SET DISTUTILS_USE_SDK=1
-
-# Create and activate environment
-conda env create --file environment.yml
-conda activate fastgs
-```
-
-### 📂 Dataset Organization
-
-Organize your datasets in the following structure:
+### 2. Environment Setup
 
 ```bash
-datasets/
-├── mipnerf360/
-│   ├── bicycle/
-│   ├── flowers/
-│   └── ...
-├── db/
-│   ├── playroom/
-│   └── ...
-└── tanksandtemples/
-    ├── truck/
-    └── ...
+# Create conda environment
+conda create -n autofastergs python=3.10 -y
+conda activate autofastergs
+
+# Install PyTorch (CUDA 11.8 example, adjust for your CUDA version)
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+
+# Install CUDA extensions (required)
+pip install submodules/diff-gaussian-rasterization_fastgs/
+pip install submodules/simple-knn/
+pip install submodules/fused-ssim/
+
+# Install remaining dependencies
+pip install plyfile tqdm lpips
 ```
 
-The MipNeRF360 scenes are hosted by the paper authors [here](https://jonbarron.info/mipnerf360/). You can find our SfM data sets for Tanks&Temples and Deep Blending [here](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip). 
+### 3. Dataset
 
-## 🎯 Training & Evaluation
+Download the datasets:
+- [MipNeRF360](https://jonbarron.info/mipnerf360/) (bicycle, garden, stump, room, counter, kitchen, bonsai)
+- [Tanks&Temples + DeepBlending](https://repo-sam.inria.fr/fungraph/3d-gaussian-splatting/datasets/input/tandt_db.zip) (truck, train, playroom, drjohnson)
 
-### ⚡ FastGS (Standard)
+### 4. Evaluation
 
-Train the base model with optimal speed and quality balance:
+Edit `eval/quickstart.sh` to set your data paths (each scene separately at the top of the file), then:
 
 ```bash
-bash train_base.sh
+# Run all 3 versions × 11 scenes on 8 GPUs (~1.5 hours)
+bash eval/quickstart.sh
+
+# Or specify GPUs
+bash eval/quickstart.sh 0 1 2 3
 ```
 
-### 🎨 FastGS-Big (High Quality)
+This automatically:
+1. Creates a baseline worktree (original FastGS code)
+2. Runs Baseline(30K) / Standard(28K) / Flash(16K) in parallel
+3. Ensures 1 process per GPU for accurate timing
+4. Generates comparison table at `eval/comparison_results.md`
 
-For enhanced quality with slightly longer training time:
+### 5. Train a single scene
 
+**Standard (28K, 1.23x speedup):**
 ```bash
-bash train_big.sh
-```
-<details>
-<summary><span style="font-weight: bold;">📋 Advanced: Command Line Arguments for train.py</span></summary>
-
-  #### --loss_thresh
-  Threshold of the loss map; a lower value generally results in more Gaussians being retained.
-  #### --grad_abs_thresh 
-  Absolute gradient (same as Abs-GS) threshold for split.
-  #### --grad_thresh
-  Gradient(same as vanilla 3DGS) threshold for clone.
-  #### --highfeature_lr
-  Learning rate for high-order SH coefficients (features_rest).
-  #### --lowfeature_lr
-  Learning rate for low-order SH coefficients (features_dc).
-  #### --dense
-  Percentage of scene extent (0--1) a point must exceed to be forcibly densified.
-  #### --mult 
-  Multiplier for the compact box to control the tile number of each splat
-  #### --source_path / -s
-  Path to the source directory containing a COLMAP or Synthetic NeRF data set.
-  #### --model_path / -m 
-  Path where the trained model should be stored (```output/<random>``` by default).
-  #### --images / -i
-  Alternative subdirectory for COLMAP images (```images``` by default).
-  #### --eval
-  Add this flag to use a MipNeRF360-style training/test split for evaluation.
-  #### --resolution / -r
-  Specifies resolution of the loaded images before training. If provided ```1, 2, 4``` or ```8```, uses original, 1/2, 1/4 or 1/8 resolution, respectively. For all other values, rescales the width to the given number while maintaining image aspect. **If not set and input image width exceeds 1.6K pixels, inputs are automatically rescaled to this target.**
-  #### --data_device
-  Specifies where to put the source image data, ```cuda``` by default, recommended to use ```cpu``` if training on large/high-resolution dataset, will reduce VRAM consumption, but slightly slow down training. Thanks to [HrsPythonix](https://github.com/HrsPythonix).
-  #### --white_background / -w
-  Add this flag to use white background instead of black (default), e.g., for evaluation of NeRF Synthetic dataset.
-  #### --sh_degree
-  Order of spherical harmonics to be used (no larger than 3). ```3``` by default.
-  #### --convert_SHs_python
-  Flag to make pipeline compute forward and backward of SHs with PyTorch instead of ours.
-  #### --convert_cov3D_python
-  Flag to make pipeline compute forward and backward of the 3D covariance with PyTorch instead of ours.
-  #### --debug
-  Enables debug mode if you experience erros. If the rasterizer fails, a ```dump``` file is created that you may forward to us in an issue so we can take a look.
-  #### --debug_from
-  Debugging is **slow**. You may specify an iteration (starting from 0) after which the above debugging becomes active.
-  #### --iterations
-  Number of total iterations to train for, ```30_000``` by default.
-  #### --ip
-  IP to start GUI server on, ```127.0.0.1``` by default.
-  #### --port 
-  Port to use for GUI server, ```6009``` by default.
-  #### --test_iterations
-  Space-separated iterations at which the training script computes L1 and PSNR over test set, ```7000 30000``` by default.
-  #### --save_iterations
-  Space-separated iterations at which the training script saves the Gaussian model, ```7000 30000 <iterations>``` by default.
-  #### --checkpoint_iterations
-  Space-separated iterations at which to store a checkpoint for continuing later, saved in the model directory.
-  #### --start_checkpoint
-  Path to a saved checkpoint to continue training from.
-  #### --quiet 
-  Flag to omit any text written to standard out pipe. 
-  #### --feature_lr
-  Spherical harmonics features learning rate, ```0.0025``` by default.
-  #### --opacity_lr
-  Opacity learning rate, ```0.05``` by default.
-  #### --scaling_lr
-  Scaling learning rate, ```0.005``` by default.
-  #### --rotation_lr
-  Rotation learning rate, ```0.001``` by default.
-  #### --position_lr_max_steps
-  Number of steps (from 0) where position learning rate goes from ```initial``` to ```final```. ```30_000``` by default.
-  #### --position_lr_init
-  Initial 3D position learning rate, ```0.00016``` by default.
-  #### --position_lr_final
-  Final 3D position learning rate, ```0.0000016``` by default.
-  #### --position_lr_delay_mult
-  Position learning rate multiplier (cf. Plenoxels), ```0.01``` by default. 
-  #### --densify_from_iter
-  Iteration where densification starts, ```500``` by default. 
-  #### --densify_until_iter
-  Iteration where densification stops, ```15_000``` by default.
-  #### --densify_grad_threshold
-  Limit that decides if points should be densified based on 2D position gradient, ```0.0002``` by default.
-  #### --densification_interval
-  How frequently to densify, ```100``` (every 100 iterations) by default.
-  #### --opacity_reset_interval
-  How frequently to reset opacity, ```3_000``` by default. 
-  #### --lambda_dssim
-  Influence of SSIM on total loss from 0 to 1, ```0.2``` by default. 
-  #### --percent_dense
-  Percentage of scene extent (0--1) a point must exceed to be forcibly densified, ```0.01``` by default.
-
-</details>
-<br>
-
-Note that similar to MipNeRF360 and vanilla 3DGS, we target images at resolutions in the 1-1.6K pixel range. For convenience, arbitrary-size inputs can be passed and will be automatically resized if their width exceeds 1600 pixels. We recommend to keep this behavior, but you may force training to use your higher-resolution images by setting ```-r 1```.
-
-## 🎬 Interactive Viewers
-
-Our 3DGS representation is identical to vanilla 3DGS, so you can use the official [SIBR viewer](https://github.com/graphdeco-inria/gaussian-splatting?tab=readme-ov-file#interactive-viewers) for interactive visualization. For a quick start without local setup, try the web-based [Supersplat](https://superspl.at/editor).
-
-## 🎯 Quick Facts
-
-| Feature | FastGS | Previous Methods |
-|---------|---------|---------------------|
-| Training Time | **100 seconds** | 5-30 minutes |
-| Gaussian Efficiency | ✅ **Strict Control** | ❌ Redundant Growth |
-| Memory Usage | ✅ **Low Footprint** | ❌ High Demand |
-| Task Versatility | ✅ **6 Domains** | ❌ Limited Scope |
-
-## 🙏 Acknowledgements
-
-This project is built upon [3DGS](https://github.com/graphdeco-inria/gaussian-splatting), [Taming-3DGS](https://github.com/humansensinglab/taming-3dgs), and [Speedy-Splat](https://github.com/j-alex-hanson/speedy-splat). We extend our gratitude to all the authors for their outstanding contributions and excellent repositories!
-
-**License**: Please adhere to the licenses of 3DGS, Taming-3DGS, and Speedy-Splat.
-
-Special thanks to the authors of [DashGaussian](https://github.com/YouyuChen0207/DashGaussian) for their generous support!
-
-
-## Citation
-If you find this repo useful, please cite:
-```
-@article{ren2025fastgs,
-  title={FastGS: Training 3D Gaussian Splatting in 100 Seconds},
-  author={Ren, Shiwei and Wen, Tianci and Fang, Yongchun and Lu, Biao},
-  journal={arXiv preprint arXiv:2511.04283},
-  year={2025}
-}
-
+python train.py \
+  -s /path/to/scene -i images -m output/scene_28k --eval \
+  --iterations 28000 --position_lr_max_steps 28000 \
+  --densification_interval 500 --optimizer_type default \
+  --mult 0.45 --lambda_dssim 0.25 \
+  --save_iterations 28000 --test_iterations 28000
 ```
 
----
+**Flash (16K, 1.75x speedup):**
+```bash
+python train.py \
+  -s /path/to/scene -i images -m output/scene_16k --eval \
+  --iterations 16000 --position_lr_max_steps 16000 \
+  --densification_interval 200 --optimizer_type sparse_adam \
+  --mult 0.45 --lambda_dssim 0.35 \
+  --densify_until_iter 10000 --grad_thresh 0.0001 \
+  --save_iterations 16000 --test_iterations 16000
+```
 
-<div align="center">
+> Note: For Tanks&Temples and DeepBlending scenes, use `--mult 0.7` instead of `0.45`. Add scene-specific args (see `eval/quickstart.sh`).
 
-**⭐ If FastGS helps your research, please consider starring this repository!**
+**Render & Evaluate:**
+```bash
+python render.py -m output/scene_16k --skip_train
+python metrics.py -m output/scene_16k
+```
 
-*FastGS: Training 3D Gaussian Splatting in 100 Seconds*
+## How it works
 
-</div>
+AutoFasterGS is built on the idea that **AI agents can systematically explore the acceleration design space** better than manual tuning. The process:
 
----
+1. **Explore**: AI agent analyzes the codebase, identifies bottlenecks, and proposes candidate optimizations
+2. **Experiment**: Each candidate is tested with controlled experiments (fixed seed, isolated GPU, automated metrics)
+3. **Analyze**: Results are compared against quality constraints (PSNR/SSIM/LPIPS thresholds)
+4. **Combine**: Successful optimizations are incrementally combined, with quality compensation strategies (e.g., increasing SSIM loss weight to offset fewer iterations)
+5. **Iterate**: The cycle repeats with new candidates informed by previous results
+
+Over 100+ experiments across 3 datasets, the system discovered that:
+- **Iteration reduction** is the primary speedup lever (30K→16K = 47% less compute)
+- **Quality must be actively compensated** via SSIM loss, denser densification, and lower gradient thresholds
+- **SparseGaussianAdam** provides free 12% speedup by skipping invisible Gaussians
+- Many "obvious" optimizations (replacing VCD, aggressive pruning, Gaussian budgets) actually **hurt** quality or speed
+
+Full experiment logs and analysis are in [docs/experiments/](docs/experiments/).
+
+## Project Structure
+
+```
+AutoFasterGS/
+├── train.py                    # Training entry (modified: progressive resolution)
+├── scene/gaussian_model.py     # Gaussian model (modified: SparseAdam integration)
+├── utils/fast_utils.py         # VCD utilities (modified: num_cams 10→4)
+├── eval/
+│   ├── quickstart.sh           # One-click evaluation (edit data paths here)
+│   ├── gen_table.py            # Generate comparison table
+│   └── comparison_results.md   # Latest results (generated)
+├── submodules/
+│   └── diff-gaussian-rasterization_fastgs/  # CUDA rasterizer
+└── docs/experiments/           # Full experiment logs and analysis
+```
+
+## Acknowledgements
+
+This project builds on:
+- [FastGS](https://github.com/fastgs/FastGS) — Base framework with VCD densification and AccuTile rasterization
+- [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting) — Original 3DGS
+- [Taming 3DGS](https://github.com/humansensinglab/taming-3dgs) — SparseGaussianAdam optimizer
+- [DashGaussian](https://arxiv.org/abs/2405.16829) — Progressive resolution training idea
+
+## License
+
+This project follows the license of [FastGS](https://github.com/fastgs/FastGS) and [3D Gaussian Splatting](https://github.com/graphdeco-inria/gaussian-splatting).
