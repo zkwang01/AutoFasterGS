@@ -20,3 +20,4 @@ examples/
 docs/experiments/logs
 eval/logs/
 eval/run_all.log
+.claude/skills/auto-research/
