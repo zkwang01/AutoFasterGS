@@ -26,8 +26,8 @@
 无需修改代码。直接运行：
 
 ```bash
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
-cd /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS
+DATA_ROOT="./auto-research/data"
+cd ./FastGS
 
 # bicycle
 CUDA_VISIBLE_DEVICES=0 OAR_JOB_ID=bicycle python train.py \
@@ -93,7 +93,7 @@ CUDA_VISIBLE_DEVICES=0 python metrics.py -m output/room
 **Step 1: 应用代码补丁**
 
 ```bash
-cd /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS
+cd ./FastGS
 git apply docs/experiments/diffs/progresv2_cams4_clean.patch
 ```
 
@@ -104,7 +104,7 @@ git apply docs/experiments/diffs/progresv2_cams4_clean.patch
 **Step 2: 训练**
 
 ```bash
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
+DATA_ROOT="./auto-research/data"
 
 # bicycle
 CUDA_VISIBLE_DEVICES=0 OAR_JOB_ID=bicycle_28k python train.py \
@@ -186,7 +186,7 @@ git apply docs/experiments/diffs/progresv2_cams4_clean.patch
 **Step 2: 训练**
 
 ```bash
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
+DATA_ROOT="./auto-research/data"
 
 # bicycle
 CUDA_VISIBLE_DEVICES=0 OAR_JOB_ID=bicycle_25k python train.py \
@@ -269,7 +269,7 @@ git apply docs/experiments/diffs/progresv2_cams4_clean.patch
 **Step 2: 训练**
 
 ```bash
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
+DATA_ROOT="./auto-research/data"
 
 # bicycle
 CUDA_VISIBLE_DEVICES=0 OAR_JOB_ID=bicycle_20k python train.py \
@@ -350,14 +350,14 @@ git apply --reverse docs/experiments/diffs/progresv2_cams4_clean.patch
 **Step 1: 应用代码补丁**（同第二章）
 
 ```bash
-cd /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS
+cd ./FastGS
 git apply docs/experiments/diffs/progresv2_cams4_clean.patch
 ```
 
 **Step 2: 训练**
 
 ```bash
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
+DATA_ROOT="./auto-research/data"
 
 # bicycle
 CUDA_VISIBLE_DEVICES=0 OAR_JOB_ID=bicycle_15k python train.py \

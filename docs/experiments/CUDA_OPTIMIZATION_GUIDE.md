@@ -287,7 +287,7 @@ CUDA 优化应与当前最优 Python 配置 (I15K-g) 兼容叠加：
 
 相关论文的 AI 总结位于：
 ```
-/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/KnowledgeBase/3dgsTrainingAcceleration/
+./auto-research/KnowledgeBase/3dgsTrainingAcceleration/
 ├── TamingGs/AI_SUMMARY.md       — SparseAdam + per-splat backward + fused SSIM
 ├── SpeedySplat/AI_SUMMARY.md    — AccuTile + dL_dG² scoring
 ├── DashGaussian/AI_SUMMARY.md   — 渐进分辨率 + top-K 致密化 + 动量预算

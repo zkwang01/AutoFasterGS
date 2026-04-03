@@ -2,7 +2,7 @@
 
 project:
   name: FastGS
-  root: /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS
+  root: ./FastGS
   goal: "Maximize training speed while maintaining quality floor"
 
 quality_floor:
@@ -22,7 +22,7 @@ scenes:
     - room
 
 datasets:
-  mipnerf360: /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data
+  mipnerf360: ./auto-research/data
   # tanksandtemples: ./datasets/tanksandtemples
   # deepblending: ./datasets/db
 

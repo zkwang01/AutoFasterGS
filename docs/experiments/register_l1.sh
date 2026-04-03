@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-cd /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS
+cd ./FastGS
 OPS=docs/experiments/research_ops.py
 
 # H-L1 CLI experiments

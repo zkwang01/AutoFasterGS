@@ -9,8 +9,8 @@ GPU_ID=$3
 shift 3
 EXTRA_ARGS="$@"
 
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
-FASTGS="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS"
+DATA_ROOT="./auto-research/data"
+FASTGS="./FastGS"
 OUTPUT_DIR="${FASTGS}/output/${EXP_NAME}_${SCENE}"
 
 # Scene-specific parameters

@@ -23,9 +23,9 @@ rule cuda_compile
 
 
 
-build /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/ext.o: compile /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/ext.cpp
-build /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/simple_knn.o: cuda_compile /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/simple_knn.cu
-build /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/spatial.o: cuda_compile /apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/FastGS/submodules/simple-knn/spatial.cu
+build ./FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/ext.o: compile ./FastGS/submodules/simple-knn/ext.cpp
+build ./FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/simple_knn.o: cuda_compile ./FastGS/submodules/simple-knn/simple_knn.cu
+build ./FastGS/submodules/simple-knn/build/temp.linux-x86_64-cpython-310/spatial.o: cuda_compile ./FastGS/submodules/simple-knn/spatial.cu
 
 
 

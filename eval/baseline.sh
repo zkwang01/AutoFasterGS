@@ -4,7 +4,7 @@
 #   或: GPU=2 bash eval/baseline.sh
 
 GPU=${GPU:-0}
-DATA="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
+DATA="./auto-research/data"
 
 echo "========== FastGS Baseline 30K (GPU ${GPU}) =========="
 echo "开始时间: $(date)"

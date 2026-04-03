@@ -64,19 +64,19 @@ NUM_GPUS = 8  # total available GPUs
 
 SCENE_CONFIGS_BIG = {
     "bicycle": {
-        "path": "/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/bicycle",
+        "path": "./auto-research/data/bicycle",
         "images": "images",
         "args": "--densification_interval 100 --optimizer_type default --grad_abs_thresh 0.0008",
         "mult": "0.5",
     },
     "bonsai": {
-        "path": "/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/bonsai",
+        "path": "./auto-research/data/bonsai",
         "images": "images",
         "args": "--densification_interval 100 --optimizer_type default --highfeature_lr 0.02 --grad_abs_thresh 0.0002",
         "mult": "0.5",
     },
     "room": {
-        "path": "/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/room",
+        "path": "./auto-research/data/room",
         "images": "images",
         "args": "--densification_interval 100 --optimizer_type default --highfeature_lr 0.02 --grad_abs_thresh 0.0004",
         "mult": "0.7",
@@ -85,19 +85,19 @@ SCENE_CONFIGS_BIG = {
 
 SCENE_CONFIGS_BASE = {
     "bicycle": {
-        "path": "/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/bicycle",
+        "path": "./auto-research/data/bicycle",
         "images": "images",
         "args": "--densification_interval 500 --optimizer_type default --grad_abs_thresh 0.0012",
         "mult": "0.5",
     },
     "bonsai": {
-        "path": "/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/bonsai",
+        "path": "./auto-research/data/bonsai",
         "images": "images",
         "args": "--densification_interval 500 --optimizer_type default --highfeature_lr 0.02 --grad_abs_thresh 0.0006",
         "mult": "0.5",
     },
     "room": {
-        "path": "/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/room",
+        "path": "./auto-research/data/room",
         "images": "images",
         "args": "--densification_interval 500 --optimizer_type default --highfeature_lr 0.02 --grad_abs_thresh 0.0004",
         "mult": "0.7",

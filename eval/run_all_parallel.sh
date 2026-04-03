@@ -17,7 +17,7 @@ GPUS=("${@:-0 1 2 3 4 5 6 7}")
 if [ $# -eq 0 ]; then GPUS=(0 1 2 3 4 5 6 7); fi
 N_GPUS=${#GPUS[@]}
 
-DATA="${DATA:-/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data}"
+DATA="${DATA:-./auto-research/data}"
 BL_DIR="/tmp/fastgs_baseline"
 OUTPUT_ROOT="${FASTGS}/output"
 

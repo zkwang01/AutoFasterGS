@@ -26,7 +26,7 @@ set -euo pipefail
 TIER="${1:?Usage: bash train_fast.sh <baseline|28k|25k|20k|15k> [GPU_ID]}"
 GPU="${2:-0}"
 
-DATA_ROOT="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data"
+DATA_ROOT="./auto-research/data"
 
 # ---- 场景特异参数 (base preset) ----
 declare -A SCENE_ARGS

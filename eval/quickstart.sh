@@ -26,19 +26,19 @@
 GPU_TYPE="v100"
 
 # MipNeRF360
-BICYCLE="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/bicycle"
-GARDEN="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/garden"
-STUMP="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/stump"
-ROOM="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/room"
-COUNTER="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/counter"
-KITCHEN="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/kitchen"
-BONSAI="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/bonsai"
+BICYCLE="./auto-research/data/bicycle"
+GARDEN="./auto-research/data/garden"
+STUMP="./auto-research/data/stump"
+ROOM="./auto-research/data/room"
+COUNTER="./auto-research/data/counter"
+KITCHEN="./auto-research/data/kitchen"
+BONSAI="./auto-research/data/bonsai"
 # Tanks & Temples
-TRUCK="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/tandt/truck"
-TRAIN="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/tandt/train"
+TRUCK="./auto-research/data/tandt/truck"
+TRAIN="./auto-research/data/tandt/train"
 # Deep Blending
-PLAYROOM="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/db/playroom"
-DRJOHNSON="/apdcephfs_cq10/share_1467498/home/zephyrkwang/code1/3drecon/auto-research/data/db/drjohnson"
+PLAYROOM="./auto-research/data/db/playroom"
+DRJOHNSON="./auto-research/data/db/drjohnson"
 # ========================================================================
 
 set -euo pipefail
